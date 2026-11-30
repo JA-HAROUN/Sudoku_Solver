@@ -1,3 +1,5 @@
+import { generatePuzzle as fetchPuzzle } from "./apiService";
+
 export type Difficulty = "easy" | "medium" | "hard";
 
 export interface MoveProblem {
@@ -5,6 +7,9 @@ export interface MoveProblem {
     cells: number[]; // the cells that already hold this digit
 }
 
+/**
+ * Live constraint check — stays entirely in the frontend (bonus requirement).
+ */
 export function checkMove(
     board: number[],
     index: number,
@@ -41,34 +46,10 @@ export function checkMove(
     return cells.length > 0 ? { message, cells } : null;
 }
 
-
-// Fills an empty board with a random valid solution (backtracking).
-function fill(board: number[]): boolean {
-    const i = board.indexOf(0);
-    if (i === -1) return true; // no empty cells left
-
-    const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5);
-    for (const d of digits) {
-        if (checkMove(board, i, d) === null) {
-            board[i] = d;
-            if (fill(board)) return true;
-            board[i] = 0; // dead end: undo and try the next digit
-        }
-    }
-    return false;
-}
-
-// MOCK GENERATOR: runs in the frontend for now.
-// Later, replace the body with a call to the backend.
-export function generatePuzzle(difficulty: Difficulty): number[] {
-    const board: number[] = Array(81).fill(0);
-    fill(board);
-
-    const toRemove = { easy: 36, medium: 46, hard: 54 }[difficulty];
-    const cells = Array.from({ length: 81 }, (_, i) => i).sort(
-        () => Math.random() - 0.5
-    );
-    for (const i of cells.slice(0, toRemove)) board[i] = 0;
-
-    return board;
+/**
+ * Async wrapper — delegates puzzle generation to the backend.
+ * The old local backtracking `fill()` has been removed.
+ */
+export async function generatePuzzle(difficulty: Difficulty): Promise<number[]> {
+    return fetchPuzzle(difficulty);
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Board from "./Board";
 import { generatePuzzle, type Difficulty } from "./sudoku";
 
@@ -9,10 +9,30 @@ const EMPTY: number[] = Array(81).fill(0);
 export default function App() {
   const [mode, setMode] = useState<Mode>("play");
   const [difficulty, setDifficulty] = useState<Difficulty>("easy");
-  const [puzzle, setPuzzle] = useState<number[]>(() => generatePuzzle("easy"));
-  const [playBoard, setPlayBoard] = useState<number[]>(puzzle);
+  const [puzzle, setPuzzle] = useState<number[]>(EMPTY);
+  const [playBoard, setPlayBoard] = useState<number[]>(EMPTY);
   const [setupBoard, setSetupBoard] = useState<number[]>(EMPTY);
   const [round, setRound] = useState(0);
+  const [loading, setLoading] = useState(true);
+
+  // Fetch a fresh puzzle on mount (and whenever difficulty changes in play mode)
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    generatePuzzle(difficulty)
+      .then((p) => {
+        if (!cancelled) {
+          setPuzzle(p);
+          setPlayBoard(p);
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to generate puzzle:", err);
+        setLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [difficulty]);
 
   // Pick what the board shows depending on the mode
   const board = mode === "play" ? playBoard : setupBoard;
@@ -20,16 +40,24 @@ export default function App() {
   const setBoard = mode === "play" ? setPlayBoard : setSetupBoard;
   const solved = mode === "play" && !playBoard.includes(0);
 
-  function newPuzzle() {
-    const p = generatePuzzle(difficulty);
-    setPuzzle(p);
-    setPlayBoard(p);
-    setRound(round + 1);
-  }
+  const newPuzzle = useCallback(() => {
+    setLoading(true);
+    generatePuzzle(difficulty)
+      .then((p) => {
+        setPuzzle(p);
+        setPlayBoard(p);
+        setRound((r) => r + 1);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error("Failed to generate puzzle:", err);
+        setLoading(false);
+      });
+  }, [difficulty]);
 
   function clearSetup() {
     setSetupBoard(EMPTY);
-    setRound(round + 1);
+    setRound((r) => r + 1);
   }
 
   return (
@@ -51,12 +79,16 @@ export default function App() {
         </button>
       </div>
 
-      <Board
-        key={`${mode}-${round}`}
-        board={board}
-        givens={givens}
-        onBoardChange={setBoard}
-      />
+      {loading ? (
+        <p className="loading">Generating puzzle…</p>
+      ) : (
+        <Board
+          key={`${mode}-${round}`}
+          board={board}
+          givens={givens}
+          onBoardChange={setBoard}
+        />
+      )}
 
       <div className="controls">
         {mode === "play" ? (
@@ -69,7 +101,9 @@ export default function App() {
               <option value="medium">Medium</option>
               <option value="hard">Hard</option>
             </select>
-            <button onClick={newPuzzle}>New puzzle</button>
+            <button onClick={newPuzzle} disabled={loading}>
+              {loading ? "Generating…" : "New puzzle"}
+            </button>
           </>
         ) : (
           <button onClick={clearSetup}>Clear</button>
