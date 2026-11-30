@@ -12,7 +12,7 @@ export interface SolvePuzzleResponse {
  * Ask the backend to generate a new puzzle at the given difficulty.
  */
 export async function generatePuzzle(difficulty: string): Promise<number[]> {
-    const response = await fetch(`${BASE_URL}/sudoku/generate`, {
+    const response = await fetch(`${BASE_URL}/generate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ difficulty }),
@@ -30,7 +30,7 @@ export async function generatePuzzle(difficulty: string): Promise<number[]> {
  * Send a user-filled board to the backend to be solved.
  */
 export async function solvePuzzle(board: number[]): Promise<number[]> {
-    const response = await fetch(`${BASE_URL}/sudoku/solve`, {
+    const response = await fetch(`${BASE_URL}/solve`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ board }),
