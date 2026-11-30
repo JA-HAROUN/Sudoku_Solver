@@ -1,45 +1,26 @@
-const BASE_URL = "http://localhost:3000/sudoku";
+const BASE_URL = "/sudoku";
 
-export interface GeneratePuzzleResponse {
-    board: number[];
-}
-
-export interface SolvePuzzleResponse {
-    board: number[];
-}
-
-/**
- * Ask the backend to generate a new puzzle at the given difficulty.
- */
-export async function generatePuzzle(difficulty: string): Promise<number[]> {
-    const response = await fetch(`${BASE_URL}/generate`, {
+async function post(path: string, body: object): Promise<number[]> {
+    const response = await fetch(`${BASE_URL}/${path}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ difficulty }),
+        body: JSON.stringify(body),
     });
 
     if (!response.ok) {
-        throw new Error(`Failed to generate puzzle: ${response.statusText}`);
+        // Your GlobalExceptionHandler sends the message as plain text
+        const text = await response.text();
+        throw new Error(text || `Request failed (${response.status})`);
     }
 
-    const data: GeneratePuzzleResponse = await response.json();
+    const data: { board: number[] } = await response.json();
     return data.board;
 }
 
-/**
- * Send a user-filled board to the backend to be solved.
- */
-export async function solvePuzzle(board: number[]): Promise<number[]> {
-    const response = await fetch(`${BASE_URL}/solve`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ board }),
-    });
+export function generatePuzzle(difficulty: string): Promise<number[]> {
+    return post("generate", { difficulty });
+}
 
-    if (!response.ok) {
-        throw new Error(`Failed to solve puzzle: ${response.statusText}`);
-    }
-
-    const data: SolvePuzzleResponse = await response.json();
-    return data.board;
+export function solvePuzzle(board: number[]): Promise<number[]> {
+    return post("solve", { board });
 }

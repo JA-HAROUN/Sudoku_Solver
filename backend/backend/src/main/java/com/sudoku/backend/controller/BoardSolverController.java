@@ -29,11 +29,11 @@ public class BoardSolverController {
     @PostMapping("/solve")
     public ResponseEntity<BoardResponse> solveController(@RequestBody BoardDTO board){
 
-        int[] sudukuBoard = board.getBoard();
+        int[] sudokuBoard = board.getBoard();
 
-        BoardSolver solver = new BoardSolver(sudukuBoard);
+        BoardSolver solver = new BoardSolver(sudokuBoard);
 
-        if(sudukuBoard == null || sudukuBoard.length != 81 || !(new BoardInitializer().validateBoard(board.getBoard())))
+        if(sudokuBoard == null || sudokuBoard.length != 81 || !(new BoardInitializer().validateBoard(board.getBoard())))
             throw new UnsolvableBoardException("Sudoku Board is unsolvable for this assignment");
 
         if(!solver.solve())

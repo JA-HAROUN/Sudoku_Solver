@@ -1,10 +1,15 @@
-import { useState, useEffect, useCallback } from "react";
+import { useEffect, useState } from "react";
 import Board from "./Board";
-import { generatePuzzle, type Difficulty } from "./sudoku";
+import { generatePuzzle, solvePuzzle } from "./apiService";
+import { type Difficulty } from "./sudoku";
 
 type Mode = "play" | "setup";
 
 const EMPTY: number[] = Array(81).fill(0);
+
+function errorText(err: unknown): string {
+  return err instanceof Error ? err.message : "Something went wrong";
+}
 
 export default function App() {
   const [mode, setMode] = useState<Mode>("play");
@@ -14,34 +19,41 @@ export default function App() {
   const [setupBoard, setSetupBoard] = useState<number[]>(EMPTY);
   const [round, setRound] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [solving, setSolving] = useState(false);
+  const [error, setError] = useState("");
 
-  // Fetch a fresh puzzle on mount (and whenever difficulty changes in play mode)
+  // Fetch a puzzle on mount and whenever the difficulty changes
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setError("");
     generatePuzzle(difficulty)
       .then((p) => {
-        if (!cancelled) {
-          setPuzzle(p);
-          setPlayBoard(p);
-          setLoading(false);
-        }
+        if (cancelled) return;
+        setPuzzle(p);
+        setPlayBoard(p);
+        setRound((r) => r + 1);
+        setLoading(false);
       })
       .catch((err) => {
-        console.error("Failed to generate puzzle:", err);
+        if (cancelled) return;
+        setError(errorText(err));
         setLoading(false);
       });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [difficulty]);
 
-  // Pick what the board shows depending on the mode
   const board = mode === "play" ? playBoard : setupBoard;
   const givens = mode === "play" ? puzzle : EMPTY;
   const setBoard = mode === "play" ? setPlayBoard : setSetupBoard;
-  const solved = mode === "play" && !playBoard.includes(0);
+  const solved = mode === "play" && !loading && !playBoard.includes(0);
+  const showLoading = mode === "play" && loading;
 
-  const newPuzzle = useCallback(() => {
+  function newPuzzle() {
     setLoading(true);
+    setError("");
     generatePuzzle(difficulty)
       .then((p) => {
         setPuzzle(p);
@@ -50,14 +62,31 @@ export default function App() {
         setLoading(false);
       })
       .catch((err) => {
-        console.error("Failed to generate puzzle:", err);
+        setError(errorText(err));
         setLoading(false);
       });
-  }, [difficulty]);
+  }
 
   function clearSetup() {
     setSetupBoard(EMPTY);
+    setError("");
     setRound((r) => r + 1);
+  }
+
+  function solveBoard() {
+    // In play mode, solve the original puzzle (your own entries could lead to a dead end)
+    const input = mode === "play" ? puzzle : setupBoard;
+    setSolving(true);
+    setError("");
+    solvePuzzle(input)
+      .then((solution) => {
+        setBoard(solution);
+        setSolving(false);
+      })
+      .catch((err) => {
+        setError(errorText(err));
+        setSolving(false);
+      });
   }
 
   return (
@@ -79,7 +108,7 @@ export default function App() {
         </button>
       </div>
 
-      {loading ? (
+      {showLoading ? (
         <p className="loading">Generating puzzle…</p>
       ) : (
         <Board
@@ -108,8 +137,13 @@ export default function App() {
         ) : (
           <button onClick={clearSetup}>Clear</button>
         )}
+
+        <button onClick={solveBoard} disabled={loading || solving}>
+          {solving ? "Solving…" : "Solve"}
+        </button>
       </div>
 
+      {error && <p className="error">{error}</p>}
       {solved && <p className="success">Solved!</p>}
     </main>
   );
