@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Timeout;
 import com.sudoku.backend.enums.Difficulty;
 
 @Timeout(10) // fails instead of hanging forever
-public class InitializationTest {
+public class BoardInitializerTest {
 
     private static final int[] SOLVED = {
             5, 3, 4, 6, 7, 8, 9, 1, 2,
@@ -23,11 +23,11 @@ public class InitializationTest {
             3, 4, 5, 2, 8, 6, 1, 7, 9
     };
 
-    private Initialization init;
+    private BoardInitializer init;
 
     @BeforeEach
     void setUp() {
-        init = new Initialization();
+        init = new BoardInitializer();
     }
 
     // ---------------- initializeBoard ----------------

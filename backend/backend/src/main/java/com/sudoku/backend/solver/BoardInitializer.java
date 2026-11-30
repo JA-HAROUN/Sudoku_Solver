@@ -11,7 +11,7 @@ import com.sudoku.backend.enums.Difficulty;
  * 1. initializing the Sudoku board.
  * 2. validating the Sudoku board.
  */
-public class Initialization {
+public class BoardInitializer {
 
     ArrayList<Integer> numbers = new ArrayList<>(Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9));
 
