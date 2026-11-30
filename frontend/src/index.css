@@ -7,66 +7,86 @@ body {
 main {
     max-width: 32rem;
     margin: 0 auto;
-    padding: 2rem 1rem;
-}
-
-h1 {
+    padding: 1.5rem 1rem;
     text-align: center;
 }
 
 .board {
     display: grid;
-    grid-template-columns: repeat(9, 3rem);
-    width: max-content;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    max-width: 28rem;
     margin: 0 auto;
     border: 3px solid #222;
     background: white;
 }
 
 .cell {
-    width: 3rem;
-    height: 3rem;
+    width: 100%;
+    aspect-ratio: 1;
     box-sizing: border-box;
     padding: 0;
     border: 1px solid #bbb;
-    border-radius: 0;
-    background: white;
     text-align: center;
     font-size: 1.4rem;
-    outline: none;
 }
 
-.cell:focus {
-    background: #fff3b0;
-}
-
-.box-right {
+.cell.box-right {
     border-right: 3px solid #222;
 }
 
-.box-bottom {
+.cell.box-bottom {
     border-bottom: 3px solid #222;
 }
 
-.cell.conflict {
-    background: #ffd9d4;
+.error {
+    min-height: 1.5rem;
+    margin: 0.75rem 0 0;
     color: #b3261e;
+}
+
+.cell.flash {
+    position: relative;
+    z-index: 1;
+    animation: flash 0.7s ease-out;
+}
+
+@keyframes flash {
+    30% {
+        transform: scale(1.05);
+        background: #ffb4a8;
+        box-shadow: 0 0 0 3px #b3261e;
+    }
+}
+
+.cell.hl-used {
+    background: #e6f0ff;
+}
+
+.cell.hl-same {
+    background: #a9cbff;
+}
+
+.cell {
+    color: #1d5fd0;
+}
+
+.cell.given {
+    color: #111;
     font-weight: bold;
+    cursor: default;
 }
 
-.warning {
-    text-align: center;
-    color: #b3261e;
-}
-
-.tabs {
+.tabs,
+.controls {
     display: flex;
     justify-content: center;
     gap: 0.5rem;
-    margin-bottom: 1rem;
+    margin: 1rem 0;
 }
 
-.tab {
+.tab,
+.controls button,
+.controls select {
     padding: 0.5rem 1rem;
     border: 1px solid #222;
     background: white;
@@ -79,61 +99,8 @@ h1 {
     color: white;
 }
 
-.controls {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem;
-    margin-top: 1rem;
-}
-
-.controls button,
-.controls select {
-    padding: 0.5rem 1rem;
-    border: 1px solid #222;
-    background: white;
-    font-size: 1rem;
-    cursor: pointer;
-}
-
-.controls button:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
-
-.message {
-    text-align: center;
-}
-
-.cell.given {
-    font-weight: bold;
-    color: #111;
-}
-
-.cell.solved {
+.success {
+    margin: 0;
     color: #0d7a64;
-}
-
-.cell[readonly] {
-    cursor: default;
-}
-
-.cell[readonly]:focus {
-    background: white;
-}
-
-.cell.active {
-    box-shadow: inset 0 0 0 3px #0d7a64;
-}
-
-.speed {
-    display: block;
-    max-width: 20rem;
-    margin: 1rem auto 0;
-    text-align: center;
-}
-
-.speed input {
-    display: block;
-    width: 100%;
+    font-weight: bold;
 }
