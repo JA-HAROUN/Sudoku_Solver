@@ -136,48 +136,51 @@ export default function App() {
         </button>
       </div>
 
-      {showLoading ? (
-        <p className="loading">Generating puzzle…</p>
-      ) : (
-        <Board
-          key={`${mode}-${round}`}
-          board={board}
-          givens={givens}
-          onBoardChange={(nextBoard) => {
-            setBoard(nextBoard);
-            setSolverSteps([]);
-            setStepsOpen(false);
-          }}
-          focusedCell={stepsOpen ? currentStep?.cellIndex : null}
-        />
-      )}
+      <div className={`game-layout${solverSteps.length > 0 ? " has-walkthrough" : ""}`}>
+        <div className="game-board-column">
+          {showLoading ? (
+            <p className="loading">Generating puzzle…</p>
+          ) : (
+            <Board
+              key={`${mode}-${round}`}
+              board={board}
+              givens={givens}
+              onBoardChange={(nextBoard) => {
+                setBoard(nextBoard);
+                setSolverSteps([]);
+                setStepsOpen(false);
+              }}
+              focusedCell={stepsOpen ? currentStep?.cellIndex : null}
+            />
+          )}
 
-      <div className="controls">
-        {mode === "play" ? (
-          <>
-            <select
-              value={difficulty}
-              onChange={(e) => setDifficulty(e.target.value as Difficulty)}
-            >
-              <option value="easy">Easy</option>
-              <option value="medium">Medium</option>
-              <option value="hard">Hard</option>
-            </select>
-            <button onClick={newPuzzle} disabled={loading}>
-              {loading ? "Generating…" : "New puzzle"}
+          <div className="controls">
+            {mode === "play" ? (
+              <>
+                <select
+                  value={difficulty}
+                  onChange={(e) => setDifficulty(e.target.value as Difficulty)}
+                >
+                  <option value="easy">Easy</option>
+                  <option value="medium">Medium</option>
+                  <option value="hard">Hard</option>
+                </select>
+                <button onClick={newPuzzle} disabled={loading}>
+                  {loading ? "Generating…" : "New puzzle"}
+                </button>
+              </>
+            ) : (
+              <button onClick={clearSetup}>Clear</button>
+            )}
+
+            <button onClick={solveBoard} disabled={loading || solving}>
+              {solving ? "Solving…" : "Solve"}
             </button>
-          </>
-        ) : (
-          <button onClick={clearSetup}>Clear</button>
-        )}
+          </div>
+        </div>
 
-        <button onClick={solveBoard} disabled={loading || solving}>
-          {solving ? "Solving…" : "Solve"}
-        </button>
-      </div>
-
-      {solverSteps.length > 0 && (
-        <section className="walkthrough" aria-label="Solver walkthrough">
+        {solverSteps.length > 0 && (
+          <section className="walkthrough" aria-label="Solver walkthrough">
           <button
             className="walkthrough-toggle"
             type="button"
@@ -309,8 +312,9 @@ export default function App() {
               </div>
             </div>
           )}
-        </section>
-      )}
+          </section>
+        )}
+      </div>
 
       {error && <p className="error">{error}</p>}
       {solved && <p className="success">Solved!</p>}

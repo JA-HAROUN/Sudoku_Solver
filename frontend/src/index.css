@@ -5,10 +5,27 @@ body {
 }
 
 main {
-    max-width: 32rem;
+    max-width: 72rem;
     margin: 0 auto;
     padding: 1.5rem 1rem;
     text-align: center;
+}
+
+.game-layout {
+    display: flex;
+    justify-content: center;
+}
+
+.game-layout.has-walkthrough {
+    display: grid;
+    grid-template-columns: minmax(0, 28rem) minmax(20rem, 32rem);
+    align-items: start;
+    justify-content: center;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.game-board-column {
+    min-width: 0;
 }
 
 .board {
@@ -124,7 +141,8 @@ main {
     --trace-muted: #748493;
     --trace-accent: #148b78;
     max-width: 32rem;
-    margin: 1.4rem auto 0;
+    width: 100%;
+    margin: 0;
     overflow: hidden;
     border: 1px solid #dce5e8;
     border-radius: 1rem;
@@ -463,5 +481,19 @@ main {
     .walkthrough-toggle-text small {
         max-width: 15rem;
         line-height: 1.3;
+    }
+}
+
+@media (max-width: 850px) {
+    .game-layout.has-walkthrough {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.25rem;
+    }
+
+    .game-board-column,
+    .walkthrough {
+        width: min(100%, 32rem);
     }
 }
