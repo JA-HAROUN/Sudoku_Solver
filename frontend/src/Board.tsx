@@ -6,9 +6,10 @@ interface BoardProps {
     board: number[];
     givens: number[];
     onBoardChange: (next: number[]) => void;
+    focusedCell?: number | null;
 }
 
-export default function Board({ board, givens, onBoardChange }: BoardProps) {
+export default function Board({ board, givens, onBoardChange, focusedCell = null }: BoardProps) {
     const [message, setMessage] = useState("");
     const [flashing, setFlashing] = useState<number[]>([]);
     const [hovered, setHovered] = useState<number | null>(null);
@@ -66,6 +67,7 @@ export default function Board({ board, givens, onBoardChange }: BoardProps) {
                         value={value}
                         locked={givens[i] !== 0}
                         flash={flashing.includes(i)}
+                        traceFocus={focusedCell === i}
                         highlight={getHighlight(i)}
                         onChange={setCell}
                         onHover={setHovered}

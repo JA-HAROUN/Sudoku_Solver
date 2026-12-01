@@ -31,14 +31,14 @@ public class BoardSolverController {
 
         int[] sudokuBoard = board.getBoard();
 
-        BoardSolver solver = new BoardSolver(sudokuBoard);
-
         if(sudokuBoard == null || sudokuBoard.length != 81 || !(new BoardInitializer().validateBoard(board.getBoard())))
             throw new UnsolvableBoardException("Sudoku Board is unsolvable for this assignment");
+
+        BoardSolver solver = new BoardSolver(sudokuBoard);
 
         if(!solver.solve())
             throw new UnsolvableBoardException("Sudoku Board is unsolvable for this assignment");
 
-        return ResponseEntity.ok(new BoardResponse(solver.getBoard()));
+        return ResponseEntity.ok(new BoardResponse(solver.getBoard(), solver.getSteps()));
     }
 }

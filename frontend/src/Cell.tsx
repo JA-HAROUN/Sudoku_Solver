@@ -5,6 +5,7 @@ interface CellProps {
     value: number;
     locked: boolean;
     flash: boolean;
+    traceFocus: boolean;
     highlight: Highlight;
     onChange: (index: number, digit: number) => void;
     onHover: (index: number | null) => void;
@@ -15,6 +16,7 @@ export default function Cell({
     value,
     locked,
     flash,
+    traceFocus,
     highlight,
     onChange,
     onHover,
@@ -26,6 +28,7 @@ export default function Cell({
     if (col % 3 === 2 && col < 8) classes.push("box-right");
     if (row % 3 === 2 && row < 8) classes.push("box-bottom");
     if (flash) classes.push("flash");
+    if (traceFocus) classes.push("trace-focus");
     if (highlight) classes.push("hl-" + highlight);
     if (locked) classes.push("given");
 

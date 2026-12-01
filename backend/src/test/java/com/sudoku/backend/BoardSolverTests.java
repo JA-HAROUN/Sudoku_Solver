@@ -128,6 +128,19 @@ public class BoardSolverTests {
     }
 
     @Test
+    void solveTraceIncludesArcConsistencyDomainChanges() {
+        BoardSolver solver = new BoardSolver(parse(PUZZLE));
+
+        assertTrue(solver.solve());
+        assertFalse(solver.getSteps().isEmpty());
+        assertEquals("initialization", solver.getSteps().get(0).type());
+        assertTrue(solver.getSteps().stream().anyMatch(step ->
+                step.type().equals("arc-consistency")
+                        && step.domainBefore().size() > step.domainAfter().size()));
+        assertEquals("result", solver.getSteps().get(solver.getSteps().size() - 1).type());
+    }
+
+    @Test
     void solvedBoardKeepsOriginalGivens() {
         int[] puzzle = parse(PUZZLE);
         BoardSolver solver = new BoardSolver(puzzle);
